@@ -64,6 +64,17 @@ const CreateTenderScreen = ({route,navigation}) => {
   const [isSuccessedCreate, setIsSuccessedCreate] = useState(false)
   const [isShowReset, setIsShowReset] = useState(false)
   const [tenderDataToNav,setTenderDataToNav] = useState(null)
+  const [isTransportOpen, setIsTransportOpen] = useState(false);
+
+  const transportTypes = [
+    'Тент',
+    'Рефрижератор',
+    'Изотерм',
+    'Бортовой',
+    'Контейнер',
+    'Самосвал',
+  ];
+
   const dispatch = useDispatch()
   // console.log('dataTender', JSON.stringify(dataTender,null,2) )
   // console.log('dataTender',JSON.stringify(dataTender.startPoints,null,2) )
@@ -119,7 +130,8 @@ const CreateTenderScreen = ({route,navigation}) => {
       dataTender.data.description?.length>0||
       dataTender.data.price!==null||
       dataTender.startPoints?.length>0||
-      dataTender.endPoints?.length>0
+      dataTender.endPoints?.length>0 ||
+      dataTender.data.transportType?.length > 0
       ) {
         console.log('!!!!!!',  dataTender.data.name?.length>0||
         dataTender.data.description?.length>0||
@@ -150,6 +162,7 @@ const CreateTenderScreen = ({route,navigation}) => {
       })
       setCoordinates([])
       setIsSuccessedCreate(false)
+      setIsTransportOpen(false);
       if(flag==='nav') {
 
         navigation.reset({
@@ -310,6 +323,7 @@ const CreateTenderScreen = ({route,navigation}) => {
         // 'size': sizeOfTender,
         'usersIdWithBet': [],
         'usersIdWithChat': [],
+        transportType: dataTender.data.transportType,
       }
       
       console.log('tenderObj', tenderObj);  
@@ -388,14 +402,14 @@ const CreateTenderScreen = ({route,navigation}) => {
     if(title !== null && title!==undefined && title?.trim()?.length > 0 &&
       sum !== null && sum !==undefined && sum > 0 &&
       dataTender.startPoints?.length > 0 &&
-      dataTender.endPoints?.length > 0
+      dataTender.endPoints?.length > 0 && dataTender.data.transportType !== ''
       ) {
         // console.log('useEffect disable', isDisableBtn)
       setIsDisableBtn(false)
     } else {
       setIsDisableBtn(true)
     }
-  },[dataTender,title,description,sum])
+  }, [dataTender, title, description, sum]);
 
   //кнопка сброса
   useEffect(()=>{
@@ -403,7 +417,7 @@ const CreateTenderScreen = ({route,navigation}) => {
     if((title !==null && title!==undefined && title?.trim()?.length > 0) ||
     (description !==null && title!==description && description?.trim()?.length > 0) ||
       dataTender.startPoints?.length > 0 ||
-      dataTender.endPoints?.length > 0
+      dataTender.endPoints?.length > 0 || dataTender.data.transportType !== ''
       ) {
       setIsShowReset(true)
     } else {
@@ -716,6 +730,40 @@ const CreateTenderScreen = ({route,navigation}) => {
 
                       </View>
                     </View>
+
+                    <View style={[styles.whiteComponent, mainstyles.shadowPr10, { marginBottom: 20 }]}>
+                      <TouchableOpacity
+                        style={styles.transportSelector}
+                        onPress={() => setIsTransportOpen(!isTransportOpen)}
+                      >
+                        <Text style={mainstyles.text14M}>
+                          {dataTender.data.transportType || 'Тип транспорта'}
+                        </Text>
+
+                        <Icon
+                          name={isTransportOpen ? 'chevron-up' : 'chevron-down'}
+                          size={20}
+                          color={THEME.GREY500}
+                        />
+                      </TouchableOpacity>
+
+                      {isTransportOpen &&
+                        transportTypes.map(item => (
+                          <TouchableOpacity
+                            key={item}
+                            style={styles.transportItem}
+                            onPress={() => {
+                              dispatch(setInfoTender({
+                                type: 'transportType',
+                                data: item,
+                              }));
+                              setIsTransportOpen(false);
+                            }}
+                          >
+                            <Text style={mainstyles.text14R}>{item}</Text>
+                          </TouchableOpacity>
+                        ))}
+                    </View>
                         
                     <View style={[styles.whiteComponent,mainstyles.shadowPr10,styles.titleSection,]}>
                       <View style={styles.titleDisct}>
@@ -941,6 +989,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     right: 20
+  },
+  transportSelector: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 18,
+  },
+  transportItem: {
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
   },
 })
 
